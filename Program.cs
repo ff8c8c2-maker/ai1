@@ -10,10 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-
-// Add API Controllers with JSON options
+// Add API Controllers with JSON options (No MVC Views - using Angular frontend)
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -255,12 +252,7 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Map API Controllers
+// Map API Controllers (Angular frontend handles all UI routing)
 app.MapControllers();
-
-// Map MVC Controllers (for backward compatibility)
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
