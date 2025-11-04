@@ -9,6 +9,7 @@ import { ClassesService } from '../../services/classes.service';
 import { ModalService } from '../../services/modal.service';
 import { Student, Department, Class } from '../../models/models';
 import { AuthService } from '../../services/auth.service';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 export interface StudentDto {
   studentId: string;
@@ -122,10 +123,17 @@ export class StudentsComponent implements OnInit, OnDestroy {
     this.departmentsService.getDepartments().subscribe({
       next: (data) => {
         this.departments = data;
-        console.log('👨‍🎓 Departments loaded:', data.length);
+        ErrorHandler.logSuccess('StudentsComponent', 'READ', `Loaded ${data.length} departments`);
       },
       error: (error) => {
-        console.error('❌ Error loading departments:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'READ',
+          '/api/departments',
+          null
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -135,10 +143,17 @@ export class StudentsComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.classes = response.data;
         this.filteredClasses = response.data;
-        console.log('👨‍🎓 Classes loaded:', response.data.length);
+        ErrorHandler.logSuccess('StudentsComponent', 'READ', `Loaded ${response.data.length} classes`);
       },
       error: (error) => {
-        console.error('❌ Error loading classes:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'READ',
+          '/api/classes',
+          { pageNumber: 1, pageSize: 100 }
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -147,24 +162,38 @@ export class StudentsComponent implements OnInit, OnDestroy {
     console.log('👨‍🎓 Loading students - Page:', this.currentPage, 'Search:', this.searchString);
     this.isLoading = true;
     
-    this.studentsService.getStudents({
+    const queryParams = {
       searchString: this.searchString || undefined,
       classId: this.selectedClassId || undefined,
       departmentId: this.selectedDepartmentId || undefined,
       pageNumber: this.currentPage,
       pageSize: this.pageSize
-    }).subscribe({
+    };
+    
+    this.studentsService.getStudents(queryParams).subscribe({
       next: (response) => {
-        console.log('👨‍🎓 Students loaded:', response);
         this.students = response.data;
         this.totalCount = response.totalCount;
         this.totalPages = response.totalPages;
         this.currentPage = response.pageNumber;
         this.isLoading = false;
+        
+        ErrorHandler.logSuccess(
+          'StudentsComponent',
+          'READ',
+          `Loaded ${response.data.length} students (Page ${this.currentPage}/${this.totalPages})`,
+          { totalCount: this.totalCount, queryParams }
+        );
       },
       error: (error) => {
-        console.error('❌ Error loading students:', error);
-        this.showError('Lỗi khi tải danh sách sinh viên');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'READ',
+          '/api/students',
+          queryParams
+        );
+        this.showError(errorDetails.message);
         this.isLoading = false;
       }
     });
@@ -287,25 +316,49 @@ export class StudentsComponent implements OnInit, OnDestroy {
     if (this.isEditMode) {
       this.studentsService.updateStudent(this.currentStudent.studentId, this.currentStudent).subscribe({
         next: () => {
+          ErrorHandler.logSuccess(
+            'StudentsComponent',
+            'UPDATE',
+            `Student ${this.currentStudent.studentId} updated successfully`,
+            this.currentStudent
+          );
           this.showSuccess('Cập nhật sinh viên thành công');
           this.closeModal();
           this.loadStudents();
         },
         error: (error) => {
-          console.error('❌ Error updating student:', error);
-          this.showError(error.error?.message || 'Lỗi khi cập nhật sinh viên');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'StudentsComponent',
+            'UPDATE',
+            `/api/students/${this.currentStudent.studentId}`,
+            this.currentStudent
+          );
+          this.showError(errorDetails.message);
         }
       });
     } else {
       this.studentsService.createStudent(this.currentStudent).subscribe({
         next: () => {
+          ErrorHandler.logSuccess(
+            'StudentsComponent',
+            'CREATE',
+            `Student ${this.currentStudent.studentId} created successfully`,
+            this.currentStudent
+          );
           this.showSuccess('Thêm sinh viên thành công');
           this.closeModal();
           this.loadStudents();
         },
         error: (error) => {
-          console.error('❌ Error creating student:', error);
-          this.showError(error.error?.message || 'Lỗi khi thêm sinh viên');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'StudentsComponent',
+            'CREATE',
+            '/api/students',
+            this.currentStudent
+          );
+          this.showError(errorDetails.message);
         }
       });
     }
@@ -317,10 +370,22 @@ export class StudentsComponent implements OnInit, OnDestroy {
       next: (studentData) => {
         this.studentToDelete = studentData;
         this.showDeleteConfirm = true;
+        ErrorHandler.logSuccess(
+          'StudentsComponent',
+          'READ',
+          `Loaded student details for deletion: ${studentData.studentId}`,
+          studentData
+        );
       },
       error: (error) => {
-        console.error('❌ Error loading student details:', error);
-        this.showError('Không thể tải thông tin sinh viên');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'READ',
+          `/api/students/${student.studentId}`,
+          { studentId: student.studentId }
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -339,6 +404,12 @@ export class StudentsComponent implements OnInit, OnDestroy {
 
     this.studentsService.deleteAllGrades(this.studentToDelete.studentId).subscribe({
       next: (response: any) => {
+        ErrorHandler.logSuccess(
+          'StudentsComponent',
+          'DELETE',
+          `Deleted all grades for student ${this.studentToDelete!.studentId}`,
+          { studentId: this.studentToDelete!.studentId, deletedCount: this.studentToDelete!.gradeCount }
+        );
         this.showSuccess(response.message || 'Đã xóa tất cả điểm số');
         // Reload student data to update gradeCount
         this.studentsService.getStudent(this.studentToDelete!.studentId).subscribe({
@@ -348,8 +419,14 @@ export class StudentsComponent implements OnInit, OnDestroy {
         });
       },
       error: (error) => {
-        console.error('❌ Error deleting grades:', error);
-        this.showError(error.error?.message || 'Lỗi khi xóa điểm số');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'DELETE',
+          `/api/students/${this.studentToDelete!.studentId}/grades`,
+          { studentId: this.studentToDelete!.studentId }
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -358,13 +435,25 @@ export class StudentsComponent implements OnInit, OnDestroy {
     if (this.studentToDelete) {
       this.studentsService.deleteStudent(this.studentToDelete.studentId).subscribe({
         next: () => {
+          ErrorHandler.logSuccess(
+            'StudentsComponent',
+            'DELETE',
+            `Student ${this.studentToDelete!.studentId} deleted successfully`,
+            { studentId: this.studentToDelete!.studentId, fullName: this.studentToDelete!.fullName }
+          );
           this.showSuccess('Xóa sinh viên thành công');
           this.closeDeleteConfirm();
           this.loadStudents();
         },
         error: (error) => {
-          console.error('❌ Error deleting student:', error);
-          this.showError(error.error?.message || 'Lỗi khi xóa sinh viên');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'StudentsComponent',
+            'DELETE',
+            `/api/students/${this.studentToDelete!.studentId}`,
+            { studentId: this.studentToDelete!.studentId }
+          );
+          this.showError(errorDetails.message);
         }
       });
     }
@@ -372,11 +461,13 @@ export class StudentsComponent implements OnInit, OnDestroy {
 
   exportToExcel(): void {
     console.log('📊 Exporting to Excel...');
-    this.studentsService.exportToExcel({
+    const queryParams = {
       searchString: this.searchString || undefined,
       classId: this.selectedClassId || undefined,
       departmentId: this.selectedDepartmentId || undefined
-    }).subscribe({
+    };
+    
+    this.studentsService.exportToExcel(queryParams).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -384,22 +475,37 @@ export class StudentsComponent implements OnInit, OnDestroy {
         link.download = `DanhSachSinhVien_${new Date().getTime()}.xlsx`;
         link.click();
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'StudentsComponent',
+          'EXPORT',
+          'Excel export completed successfully',
+          queryParams
+        );
         this.showSuccess('Xuất Excel thành công');
       },
       error: (error) => {
-        console.error('❌ Error exporting to Excel:', error);
-        this.showError('Lỗi khi xuất Excel');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'EXPORT',
+          '/api/students/export/excel',
+          queryParams
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
 
   exportToPdf(): void {
     console.log('📄 Exporting to PDF...');
-    this.studentsService.exportToPdf({
+    const queryParams = {
       searchString: this.searchString || undefined,
       classId: this.selectedClassId || undefined,
       departmentId: this.selectedDepartmentId || undefined
-    }).subscribe({
+    };
+    
+    this.studentsService.exportToPdf(queryParams).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -407,11 +513,24 @@ export class StudentsComponent implements OnInit, OnDestroy {
         link.download = `DanhSachSinhVien_${new Date().getTime()}.pdf`;
         link.click();
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'StudentsComponent',
+          'EXPORT',
+          'PDF export completed successfully',
+          queryParams
+        );
         this.showSuccess('Xuất PDF thành công');
       },
       error: (error) => {
-        console.error('❌ Error exporting to PDF:', error);
-        this.showError('Lỗi khi xuất PDF');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'StudentsComponent',
+          'EXPORT',
+          '/api/students/export/pdf',
+          queryParams
+        );
+        this.showError(errorDetails.message);
       }
     });
   }

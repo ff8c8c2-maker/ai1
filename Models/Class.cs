@@ -20,10 +20,10 @@ namespace StudentManagementSystem.Models
         [Display(Name = "Mã Khoa")]
         public string DepartmentId { get; set; } = string.Empty;
 
-[Required(ErrorMessage = "Giáo viên chủ nhiệm là bắt buộc")]
+        // ✅ GVCN không bắt buộc - có thể gán sau
    [StringLength(10)]
       [Display(Name = "Mã Giáo Viên")]
-   public string TeacherId { get; set; } = string.Empty;
+   public string? TeacherId { get; set; }
 
    // Navigation properties
         [ForeignKey("DepartmentId")]

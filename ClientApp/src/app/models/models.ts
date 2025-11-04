@@ -3,7 +3,7 @@
 // ============================================
 
 export interface User {
-  userId?: number;
+  userId?: string; // ✅ Changed from number to string (matches backend EntityId like "SV001", "GV001")
   username: string;
   password?: string;
   role: 'Admin' | 'Teacher' | 'Student';
@@ -91,7 +91,7 @@ export interface Class {
   classId: string;
   className: string;
   departmentId: string;
-  teacherId: string;
+  teacherId?: string;  // ✅ OPTIONAL - không bắt buộc (có thể undefined hoặc '')
   department?: Department;
   teacher?: Teacher;
   departmentName?: string;

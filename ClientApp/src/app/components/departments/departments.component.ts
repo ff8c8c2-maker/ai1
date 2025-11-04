@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DepartmentsService, DepartmentDto } from '../../services/departments.service';
 import { Department } from '../../models/models';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 @Component({
   selector: 'app-departments',
@@ -56,10 +57,22 @@ export class DepartmentsComponent implements OnInit {
         console.log('🏫 Departments Component - Data loaded:', data.length, 'departments');
         this.departments = data;
         this.isLoading = false;
+        
+        ErrorHandler.logSuccess(
+          'DepartmentsComponent',
+          'READ',
+          `Loaded ${data.length} departments`
+        );
       },
       error: (error) => {
-        console.error('❌ Departments Component - Error loading departments:', error);
-        this.showError('Lỗi khi tải danh sách khoa');
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'DepartmentsComponent',
+          'READ',
+          '/api/departments',
+          null
+        );
+        this.showError(errorDetails.message);
         this.isLoading = false;
       }
     });
@@ -153,14 +166,25 @@ export class DepartmentsComponent implements OnInit {
   createDepartment(): void {
     this.departmentsService.createDepartment(this.currentDepartment).subscribe({
       next: (response) => {
+        ErrorHandler.logSuccess(
+          'DepartmentsComponent',
+          'CREATE',
+          `Department ${this.currentDepartment.departmentId} created successfully`,
+          this.currentDepartment
+        );
         this.showSuccess('Thêm khoa thành công');
         this.closeModal();
         this.loadDepartments();
       },
       error: (error) => {
-        console.error('Error creating department:', error);
-        const errorMsg = error.error?.message || 'Lỗi khi thêm khoa';
-        this.showError(errorMsg);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'DepartmentsComponent',
+          'CREATE',
+          '/api/departments',
+          this.currentDepartment
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -168,14 +192,25 @@ export class DepartmentsComponent implements OnInit {
   updateDepartment(): void {
     this.departmentsService.updateDepartment(this.currentDepartment.departmentId, this.currentDepartment).subscribe({
       next: (response) => {
+        ErrorHandler.logSuccess(
+          'DepartmentsComponent',
+          'UPDATE',
+          `Department ${this.currentDepartment.departmentId} updated successfully`,
+          this.currentDepartment
+        );
         this.showSuccess('Cập nhật khoa thành công');
         this.closeModal();
         this.loadDepartments();
       },
       error: (error) => {
-        console.error('Error updating department:', error);
-        const errorMsg = error.error?.message || 'Lỗi khi cập nhật khoa';
-        this.showError(errorMsg);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'DepartmentsComponent',
+          'UPDATE',
+          `/api/departments/${this.currentDepartment.departmentId}`,
+          this.currentDepartment
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -195,14 +230,25 @@ export class DepartmentsComponent implements OnInit {
 
     this.departmentsService.deleteDepartment(this.departmentToDelete.departmentId).subscribe({
       next: (response) => {
+        ErrorHandler.logSuccess(
+          'DepartmentsComponent',
+          'DELETE',
+          `Department ${this.departmentToDelete!.departmentId} deleted successfully`,
+          { departmentId: this.departmentToDelete!.departmentId }
+        );
         this.showSuccess('Xóa khoa thành công');
         this.closeDeleteConfirm();
         this.loadDepartments();
       },
       error: (error) => {
-        console.error('Error deleting department:', error);
-        const errorMsg = error.error?.message || 'Lỗi khi xóa khoa';
-        this.showError(errorMsg);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'DepartmentsComponent',
+          'DELETE',
+          `/api/departments/${this.departmentToDelete!.departmentId}`,
+          { departmentId: this.departmentToDelete!.departmentId }
+        );
+        this.showError(errorDetails.message);
         this.closeDeleteConfirm();
       }
     });

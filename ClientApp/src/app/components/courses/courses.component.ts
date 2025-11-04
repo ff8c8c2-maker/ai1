@@ -6,6 +6,7 @@ import { DepartmentsService } from '../../services/departments.service';
 import { TeachersService } from '../../services/teachers.service';
 import { AuthService } from '../../services/auth.service';
 import { Course, Department, Teacher } from '../../models/models';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 @Component({
   selector: 'app-courses',
@@ -74,6 +75,15 @@ export class CoursesComponent implements OnInit {
 
   loadCourses(): void {
     this.isLoading = true;
+    
+    const queryParams = {
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize,
+      searchString: this.searchString || undefined,
+      departmentId: this.selectedDepartmentId || undefined,
+      teacherId: this.selectedTeacherId || undefined
+    };
+    
     this.coursesService.getCourses(
       this.currentPage,
       this.pageSize,
@@ -88,10 +98,23 @@ export class CoursesComponent implements OnInit {
         this.totalCount = response.totalCount;
         this.totalPages = response.totalPages;
         this.isLoading = false;
+        
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'READ',
+          `Loaded ${response.data.length} courses (Page ${this.currentPage}/${this.totalPages})`,
+          { totalCount: this.totalCount, queryParams }
+        );
       },
       error: (error) => {
-        console.error('Error loading courses:', error);
-        this.errorMessage = 'Lỗi khi tải danh sách môn học';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'READ',
+          '/api/courses',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.isLoading = false;
         this.hideMessageAfterDelay();
       }
@@ -102,9 +125,21 @@ export class CoursesComponent implements OnInit {
     this.departmentsService.getDepartments().subscribe({
       next: (departments) => {
         this.departments = departments;
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'READ',
+          `Loaded ${departments.length} departments`
+        );
       },
       error: (error) => {
-        console.error('Error loading departments:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'READ',
+          '/api/departments',
+          null
+        );
+        this.errorMessage = errorDetails.message;
       }
     });
   }
@@ -114,9 +149,21 @@ export class CoursesComponent implements OnInit {
       next: (response) => {
         this.teachers = response.items;
         this.filteredTeachers = this.teachers;
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'READ',
+          `Loaded ${response.items.length} teachers`
+        );
       },
       error: (error) => {
-        console.error('Error loading teachers:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'READ',
+          '/api/teachers',
+          { pageNumber: 1, pageSize: 100 }
+        );
+        this.errorMessage = errorDetails.message;
       }
     });
   }
@@ -228,14 +275,26 @@ export class CoursesComponent implements OnInit {
   createCourse(): void {
     this.coursesService.createCourse(this.currentCourse).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'CREATE',
+          `Course ${this.currentCourse.courseId} created successfully`,
+          this.currentCourse
+        );
         this.successMessage = 'Thêm môn học thành công!';
         this.closeAddModal();
         this.loadCourses();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error creating course:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi thêm môn học';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'CREATE',
+          '/api/courses',
+          this.currentCourse
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
@@ -244,14 +303,26 @@ export class CoursesComponent implements OnInit {
   updateCourse(): void {
     this.coursesService.updateCourse(this.currentCourse.courseId, this.currentCourse).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'UPDATE',
+          `Course ${this.currentCourse.courseId} updated successfully`,
+          this.currentCourse
+        );
         this.successMessage = 'Cập nhật môn học thành công!';
         this.closeEditModal();
         this.loadCourses();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error updating course:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi cập nhật môn học';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'UPDATE',
+          `/api/courses/${this.currentCourse.courseId}`,
+          this.currentCourse
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
@@ -262,14 +333,26 @@ export class CoursesComponent implements OnInit {
 
     this.coursesService.deleteCourse(this.courseToDelete.courseId).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'DELETE',
+          `Course ${this.courseToDelete!.courseId} deleted successfully`,
+          { courseId: this.courseToDelete!.courseId }
+        );
         this.successMessage = 'Xóa môn học thành công!';
         this.closeDeleteModal();
         this.loadCourses();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error deleting course:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi xóa môn học';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'DELETE',
+          `/api/courses/${this.courseToDelete!.courseId}`,
+          { courseId: this.courseToDelete!.courseId }
+        );
+        this.errorMessage = errorDetails.message;
         this.closeDeleteModal();
         this.hideMessageAfterDelay();
       }
@@ -322,6 +405,12 @@ export class CoursesComponent implements OnInit {
 
   // Export methods
   exportToExcel(): void {
+    const queryParams = {
+      searchString: this.searchString,
+      departmentId: this.selectedDepartmentId,
+      teacherId: this.selectedTeacherId
+    };
+    
     this.coursesService.exportToExcel(
       this.searchString,
       this.selectedDepartmentId,
@@ -336,18 +425,37 @@ export class CoursesComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'EXPORT',
+          'Excel export completed successfully',
+          queryParams
+        );
         this.successMessage = 'Xuất Excel thành công!';
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error exporting to Excel:', error);
-        this.errorMessage = 'Lỗi khi xuất Excel';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'EXPORT',
+          '/api/courses/export/excel',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
   }
 
   exportToPdf(): void {
+    const queryParams = {
+      searchString: this.searchString,
+      departmentId: this.selectedDepartmentId,
+      teacherId: this.selectedTeacherId
+    };
+    
     this.coursesService.exportToPdf(
       this.searchString,
       this.selectedDepartmentId,
@@ -362,12 +470,25 @@ export class CoursesComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'CoursesComponent',
+          'EXPORT',
+          'PDF export completed successfully',
+          queryParams
+        );
         this.successMessage = 'Xuất PDF thành công!';
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error exporting to PDF:', error);
-        this.errorMessage = 'Lỗi khi xuất PDF';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'CoursesComponent',
+          'EXPORT',
+          '/api/courses/export/pdf',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });

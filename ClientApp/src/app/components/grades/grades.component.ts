@@ -7,6 +7,7 @@ import { CoursesService } from '../../services/courses.service';
 import { ClassesService } from '../../services/classes.service';
 import { AuthService } from '../../services/auth.service';
 import { Grade, Student, Course, Class } from '../../models/models';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 @Component({
   selector: 'app-grades',
@@ -78,6 +79,14 @@ export class GradesComponent implements OnInit {
 
   loadGrades(): void {
     this.isLoading = true;
+    
+    const queryParams = {
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize,
+      classId: this.selectedClassId || undefined,
+      courseId: this.selectedCourseId || undefined
+    };
+    
     this.gradesService.getGrades(
       this.currentPage,
       this.pageSize,
@@ -91,10 +100,23 @@ export class GradesComponent implements OnInit {
         this.totalCount = response.totalCount;
         this.totalPages = response.totalPages;
         this.isLoading = false;
+        
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'READ',
+          `Loaded ${response.data.length} grades (Page ${this.currentPage}/${this.totalPages})`,
+          { totalCount: this.totalCount, queryParams }
+        );
       },
       error: (error) => {
-        console.error('Error loading grades:', error);
-        this.errorMessage = 'Lỗi khi tải danh sách điểm';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'READ',
+          '/api/grades',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.isLoading = false;
         this.hideMessageAfterDelay();
       }
@@ -105,9 +127,21 @@ export class GradesComponent implements OnInit {
     this.classesService.getClasses(1, 100).subscribe({
       next: (response) => {
         this.classes = response.data;
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'READ',
+          `Loaded ${response.data.length} classes`
+        );
       },
       error: (error) => {
-        console.error('Error loading classes:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'READ',
+          '/api/classes',
+          { pageNumber: 1, pageSize: 100 }
+        );
+        this.errorMessage = errorDetails.message;
       }
     });
   }
@@ -116,9 +150,21 @@ export class GradesComponent implements OnInit {
     this.studentsService.getStudents({ pageNumber: 1, pageSize: 500 }).subscribe({
       next: (response) => {
         this.students = response.data;
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'READ',
+          `Loaded ${response.data.length} students`
+        );
       },
       error: (error) => {
-        console.error('Error loading students:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'READ',
+          '/api/students',
+          { pageNumber: 1, pageSize: 500 }
+        );
+        this.errorMessage = errorDetails.message;
       }
     });
   }
@@ -127,9 +173,21 @@ export class GradesComponent implements OnInit {
     this.coursesService.getCourses(1, 100).subscribe({
       next: (response) => {
         this.courses = response.data;
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'READ',
+          `Loaded ${response.data.length} courses`
+        );
       },
       error: (error) => {
-        console.error('Error loading courses:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'READ',
+          '/api/courses',
+          { pageNumber: 1, pageSize: 100 }
+        );
+        this.errorMessage = errorDetails.message;
       }
     });
   }
@@ -224,14 +282,26 @@ export class GradesComponent implements OnInit {
   createGrade(): void {
     this.gradesService.createGrade(this.currentGrade).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'CREATE',
+          `Grade for student ${this.currentGrade.studentId} in course ${this.currentGrade.courseId} created successfully`,
+          this.currentGrade
+        );
         this.successMessage = 'Thêm điểm thành công!';
         this.closeAddModal();
         this.loadGrades();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error creating grade:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi thêm điểm';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'CREATE',
+          '/api/grades',
+          this.currentGrade
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
@@ -244,14 +314,26 @@ export class GradesComponent implements OnInit {
       this.currentGrade
     ).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'UPDATE',
+          `Grade for student ${this.currentGrade.studentId} in course ${this.currentGrade.courseId} updated successfully`,
+          this.currentGrade
+        );
         this.successMessage = 'Cập nhật điểm thành công!';
         this.closeEditModal();
         this.loadGrades();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error updating grade:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi cập nhật điểm';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'UPDATE',
+          `/api/grades/${this.currentGrade.studentId}/${this.currentGrade.courseId}`,
+          this.currentGrade
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
@@ -265,14 +347,26 @@ export class GradesComponent implements OnInit {
       this.gradeToDelete.courseId
     ).subscribe({
       next: () => {
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'DELETE',
+          `Grade for student ${this.gradeToDelete!.studentId} in course ${this.gradeToDelete!.courseId} deleted successfully`,
+          { studentId: this.gradeToDelete!.studentId, courseId: this.gradeToDelete!.courseId }
+        );
         this.successMessage = 'Xóa điểm thành công!';
         this.closeDeleteModal();
         this.loadGrades();
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error deleting grade:', error);
-        this.errorMessage = error.error?.message || 'Lỗi khi xóa điểm';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'DELETE',
+          `/api/grades/${this.gradeToDelete!.studentId}/${this.gradeToDelete!.courseId}`,
+          { studentId: this.gradeToDelete!.studentId, courseId: this.gradeToDelete!.courseId }
+        );
+        this.errorMessage = errorDetails.message;
         this.closeDeleteModal();
         this.hideMessageAfterDelay();
       }
@@ -318,6 +412,11 @@ export class GradesComponent implements OnInit {
 
   // Export methods
   exportToExcel(): void {
+    const queryParams = {
+      classId: this.selectedClassId,
+      courseId: this.selectedCourseId
+    };
+    
     this.gradesService.exportToExcel(
       this.selectedClassId,
       this.selectedCourseId
@@ -331,18 +430,36 @@ export class GradesComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'EXPORT',
+          'Excel export completed successfully',
+          queryParams
+        );
         this.successMessage = 'Xuất Excel thành công!';
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error exporting to Excel:', error);
-        this.errorMessage = 'Lỗi khi xuất Excel';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'EXPORT',
+          '/api/grades/export/excel',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });
   }
 
   exportToPdf(): void {
+    const queryParams = {
+      classId: this.selectedClassId,
+      courseId: this.selectedCourseId
+    };
+    
     this.gradesService.exportToPdf(
       this.selectedClassId,
       this.selectedCourseId
@@ -356,12 +473,25 @@ export class GradesComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        
+        ErrorHandler.logSuccess(
+          'GradesComponent',
+          'EXPORT',
+          'PDF export completed successfully',
+          queryParams
+        );
         this.successMessage = 'Xuất PDF thành công!';
         this.hideMessageAfterDelay();
       },
       error: (error) => {
-        console.error('Error exporting to PDF:', error);
-        this.errorMessage = 'Lỗi khi xuất PDF';
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'GradesComponent',
+          'EXPORT',
+          '/api/grades/export/pdf',
+          queryParams
+        );
+        this.errorMessage = errorDetails.message;
         this.hideMessageAfterDelay();
       }
     });

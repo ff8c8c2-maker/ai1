@@ -82,7 +82,8 @@ export class ClassesService {
       ClassId: classData.classId,
       ClassName: classData.className,
       DepartmentId: classData.departmentId,
-      TeacherId: classData.teacherId
+      // ✅ Gửi null nếu teacherId rỗng (để backend accept nullable field)
+      TeacherId: classData.teacherId && classData.teacherId.trim() !== '' ? classData.teacherId : null
     };
 
     console.log('📡 ClassesService - Creating class:', payload);
@@ -95,7 +96,8 @@ export class ClassesService {
       ClassId: classData.classId,
       ClassName: classData.className,
       DepartmentId: classData.departmentId,
-      TeacherId: classData.teacherId
+      // ✅ Gửi null nếu teacherId rỗng (để backend accept nullable field)
+      TeacherId: classData.teacherId && classData.teacherId.trim() !== '' ? classData.teacherId : null
     };
 
     console.log('📡 ClassesService - Updating class:', payload);

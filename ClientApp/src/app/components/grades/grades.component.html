@@ -1,118 +1,213 @@
-<div class="grades-container">
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
   <!-- Page Header -->
-  <div class="page-header">
-    <h1 class="page-title">
-      <span class="icon">📊</span>
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+      <span class="text-4xl">📊</span>
       <span *ngIf="!isStudent()">Quản Lý Điểm</span>
       <span *ngIf="isStudent()">Bảng Điểm Của Tôi</span>
     </h1>
+    <p class="text-gray-600 mt-1">Tổng số: <span class="font-bold text-indigo-600">{{ grades.length }}</span> bản ghi</p>
   </div>
 
   <!-- Alert Messages -->
-  <div *ngIf="successMessage" class="alert alert-success">
-    <span class="alert-icon">✓</span>
-    <span>{{ successMessage }}</span>
+  <div class="mb-4 bg-green-50 border-l-4 border-green-500 p-4 rounded-lg animate-fadeIn" *ngIf="successMessage">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+        </svg>
+        <p class="text-green-800 font-medium">{{ successMessage }}</p>
+      </div>
+      <button (click)="successMessage = ''" class="text-green-600 hover:text-green-800">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <div *ngIf="errorMessage" class="alert alert-error">
-    <span class="alert-icon">✕</span>
-    <span>{{ errorMessage }}</span>
+  <div class="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg animate-shake" *ngIf="errorMessage">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+        </svg>
+        <p class="text-red-800 font-medium">{{ errorMessage }}</p>
+      </div>
+      <button (click)="errorMessage = ''" class="text-red-600 hover:text-red-800">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Toolbar (hidden for Student) -->
-  <div class="toolbar" *ngIf="!isStudent()">
-    <div class="filters-row">
+  <div class="bg-white rounded-xl shadow-md p-6 mb-6 border border-gray-100" *ngIf="!isStudent()">
+    <!-- Filters Row -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
       <!-- Class Filter -->
-      <select class="filter-select" [(ngModel)]="selectedClassId" (change)="onClassFilterChange()">
-        <option value="">Tất cả lớp</option>
-        <option *ngFor="let class of classes" [value]="class.classId">
-          {{ class.classId }} - {{ class.className }}
-        </option>
-      </select>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">🏫 Lọc theo lớp</label>
+        <select 
+          class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+          [(ngModel)]="selectedClassId" 
+          (change)="onClassFilterChange()"
+        >
+          <option value="">Tất cả lớp</option>
+          <option *ngFor="let class of classes" [value]="class.classId">
+            {{ class.classId }} - {{ class.className }}
+          </option>
+        </select>
+      </div>
 
       <!-- Course Filter -->
-      <select class="filter-select" [(ngModel)]="selectedCourseId" (change)="onCourseFilterChange()">
-        <option value="">Tất cả môn học</option>
-        <option *ngFor="let course of courses" [value]="course.courseId">
-          {{ course.courseId }} - {{ course.courseName }}
-        </option>
-      </select>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">📚 Lọc theo môn học</label>
+        <select 
+          class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+          [(ngModel)]="selectedCourseId" 
+          (change)="onCourseFilterChange()"
+        >
+          <option value="">Tất cả môn học</option>
+          <option *ngFor="let course of courses" [value]="course.courseId">
+            {{ course.courseId }} - {{ course.courseName }}
+          </option>
+        </select>
+      </div>
     </div>
 
     <!-- Action Buttons -->
-    <div class="actions-row">
-      <button class="btn btn-primary" (click)="openAddModal()" *ngIf="canEdit()">
-        <span class="icon">➕</span>
+    <div class="flex flex-wrap gap-3">
+      <button 
+        (click)="openAddModal()" 
+        *ngIf="canEdit()"
+        class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
+        </svg>
         Thêm Điểm
       </button>
-      <button class="btn btn-success" (click)="exportToExcel()" *ngIf="canExport()">
-        <span class="icon">📊</span>
+      <button 
+        (click)="exportToExcel()" 
+        *ngIf="canExport()"
+        class="px-5 py-2.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/>
+        </svg>
         Xuất Excel
       </button>
-      <button class="btn btn-warning" (click)="exportToPdf()" *ngIf="canExport()">
-        <span class="icon">📄</span>
+      <button 
+        (click)="exportToPdf()" 
+        *ngIf="canExport()"
+        class="px-5 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z"/>
+        </svg>
         Xuất PDF
       </button>
     </div>
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Đang tải dữ liệu...</p>
+  <div class="flex flex-col items-center justify-center py-16" *ngIf="isLoading">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mb-4"></div>
+    <p class="text-gray-600 font-medium">Đang tải dữ liệu...</p>
   </div>
 
   <!-- Data Table -->
-  <div *ngIf="!isLoading" class="table-container">
-    <table class="data-table">
+  <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100" *ngIf="!isLoading">
+    <table class="min-w-full divide-y divide-gray-200">
       <thead>
-        <tr>
-          <th *ngIf="!isStudent()">Mã SV</th>
-          <th *ngIf="!isStudent()">Họ Tên</th>
-          <th *ngIf="!isStudent()">Lớp</th>
-          <th>Môn Học</th>
-          <th class="text-center">Điểm</th>
-          <th class="text-center">Xếp Loại</th>
-          <th class="text-center" *ngIf="!isStudent()">Thao Tác</th>
+        <tr class="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2">
+          <th *ngIf="!isStudent()" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Mã SV</th>
+          <th *ngIf="!isStudent()" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Họ Tên</th>
+          <th *ngIf="!isStudent()" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Lớp</th>
+          <th class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Môn Học</th>
+          <th class="px-6 py-4 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Điểm</th>
+          <th class="px-6 py-4 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Xếp Loại</th>
+          <th *ngIf="!isStudent()" class="px-6 py-4 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Thao Tác</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="bg-white divide-y divide-gray-200">
         <tr *ngIf="grades.length === 0">
-          <td [attr.colspan]="isStudent() ? '3' : '7'" class="empty-state">
-            <div class="empty-icon">📊</div>
-            <p>Không tìm thấy điểm nào</p>
+          <td [attr.colspan]="isStudent() ? '3' : '7'" class="px-6 py-12 text-center">
+            <div class="flex flex-col items-center gap-3">
+              <svg class="w-16 h-16 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"/>
+              </svg>
+              <p class="text-gray-500 font-medium">Không tìm thấy điểm nào</p>
+            </div>
           </td>
         </tr>
-        <tr *ngFor="let grade of grades">
-          <td *ngIf="!isStudent()">{{ grade.studentId }}</td>
-          <td *ngIf="!isStudent()">{{ grade.studentName }}</td>
-          <td *ngIf="!isStudent()">{{ grade.className }}</td>
-          <td>{{ grade.courseName }}</td>
-          <td class="text-center">
-            <span class="score-badge">{{ grade.score.toFixed(2) }}</span>
+        <tr *ngFor="let grade of grades" class="hover:bg-indigo-50 transition-colors duration-150">
+          <td *ngIf="!isStudent()" class="px-6 py-4 text-sm font-bold text-indigo-600">{{ grade.studentId }}</td>
+          <td *ngIf="!isStudent()" class="px-6 py-4 text-sm text-gray-900 font-medium">{{ grade.studentName }}</td>
+          <td *ngIf="!isStudent()" class="px-6 py-4 text-sm text-gray-600">{{ grade.className }}</td>
+          <td class="px-6 py-4 text-sm text-gray-900 font-medium">{{ grade.courseName }}</td>
+          <td class="px-6 py-4">
+            <div class="flex flex-col items-center gap-1">
+              <!-- Score Number -->
+              <span class="text-lg font-bold" [ngClass]="{
+                'text-green-600': grade.score >= 8,
+                'text-blue-600': grade.score >= 6.5 && grade.score < 8,
+                'text-yellow-600': grade.score >= 5 && grade.score < 6.5,
+                'text-orange-600': grade.score >= 4 && grade.score < 5,
+                'text-red-600': grade.score < 4
+              }">
+                {{ grade.score.toFixed(2) }}
+              </span>
+              <!-- Gradient Progress Bar -->
+              <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" 
+                     [style.width.%]="grade.score * 10"
+                     [ngClass]="{
+                       'bg-gradient-to-r from-green-400 to-green-600': grade.score >= 8,
+                       'bg-gradient-to-r from-blue-400 to-blue-600': grade.score >= 6.5 && grade.score < 8,
+                       'bg-gradient-to-r from-yellow-400 to-yellow-600': grade.score >= 5 && grade.score < 6.5,
+                       'bg-gradient-to-r from-orange-400 to-orange-600': grade.score >= 4 && grade.score < 5,
+                       'bg-gradient-to-r from-red-400 to-red-600': grade.score < 4
+                     }">
+                </div>
+              </div>
+            </div>
           </td>
-          <td class="text-center">
-            <span class="classification-badge" [ngClass]="getClassificationClass(grade.classification)">
+          <td class="px-6 py-4 text-center">
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold shadow-sm" [ngClass]="{
+              'bg-gradient-to-r from-green-100 to-green-200 text-green-800': grade.classification === 'Xuất sắc',
+              'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800': grade.classification === 'Giỏi',
+              'bg-gradient-to-r from-cyan-100 to-cyan-200 text-cyan-800': grade.classification === 'Khá',
+              'bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800': grade.classification === 'Trung bình',
+              'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-800': grade.classification === 'Yếu',
+              'bg-gradient-to-r from-red-100 to-red-200 text-red-800': grade.classification === 'Kém'
+            }">
               {{ grade.classification }}
             </span>
           </td>
-          <td class="text-center" *ngIf="!isStudent()">
-            <div class="action-buttons">
+          <td class="px-6 py-4 text-center" *ngIf="!isStudent()">
+            <div class="flex items-center justify-center gap-2">
               <button 
-                class="btn-action btn-edit" 
                 (click)="openEditModal(grade)"
                 *ngIf="canEdit()"
+                class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors duration-200"
                 title="Sửa"
               >
-                <span class="icon">✏️</span>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                </svg>
               </button>
               <button 
-                class="btn-action btn-delete" 
                 (click)="openDeleteModal(grade)"
                 *ngIf="canDelete()"
+                class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors duration-200"
                 title="Xóa"
               >
-                <span class="icon">🗑️</span>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+                </svg>
               </button>
             </div>
           </td>
@@ -121,45 +216,91 @@
     </table>
 
     <!-- Pagination -->
-    <div class="pagination" *ngIf="totalPages > 1">
-      <button class="btn-page" (click)="onPageChange(1)" [disabled]="currentPage === 1">
-        ⏮️ Đầu
-      </button>
-      <button class="btn-page" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
-        ◀️ Trước
-      </button>
-      <span class="page-info">
-        Trang <strong>{{ currentPage }}</strong> / <strong>{{ totalPages }}</strong>
-        (Tổng: <strong>{{ totalCount }}</strong> điểm)
-      </span>
-      <button class="btn-page" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages">
-        Sau ▶️
-      </button>
-      <button class="btn-page" (click)="onPageChange(totalPages)" [disabled]="currentPage === totalPages">
-        Cuối ⏭️
-      </button>
+    <div class="flex items-center justify-between px-6 py-4 bg-white border-t" *ngIf="totalPages > 1">
+      <div class="flex items-center gap-2">
+        <button 
+          (click)="onPageChange(1)" 
+          [disabled]="currentPage === 1"
+          class="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-600"
+          title="Trang đầu"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"/>
+          </svg>
+        </button>
+        <button 
+          (click)="onPageChange(currentPage - 1)" 
+          [disabled]="currentPage === 1"
+          class="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-600"
+          title="Trang trước"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="text-sm text-gray-700">
+        Trang <span class="font-bold text-indigo-600">{{ currentPage }}</span> / <span class="font-bold">{{ totalPages }}</span>
+        <span class="text-gray-400 mx-2">•</span>
+        Tổng: <span class="font-bold text-indigo-600">{{ totalCount }}</span> điểm
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <button 
+          (click)="onPageChange(currentPage + 1)" 
+          [disabled]="currentPage === totalPages"
+          class="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-600"
+          title="Trang sau"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
+          </svg>
+        </button>
+        <button 
+          (click)="onPageChange(totalPages)" 
+          [disabled]="currentPage === totalPages"
+          class="p-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-600"
+          title="Trang cuối"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-4.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 5.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Add Grade Modal -->
-<div class="modal-overlay" *ngIf="showAddModal" (click)="closeAddModal()">
-  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2 class="modal-title">➕ Thêm Điểm Mới</h2>
-      <button class="modal-close" (click)="closeAddModal()">✕</button>
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" *ngIf="showAddModal" (click)="closeAddModal()">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"/>
+        </svg>
+        Thêm Điểm Mới
+      </h2>
+      <button (click)="closeAddModal()" class="text-white hover:bg-white/20 rounded-lg p-1 transition-colors duration-200">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
     </div>
     
-    <div class="modal-body">
-      <form class="form-grid-single">
+    <!-- Modal Body -->
+    <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+      <form class="space-y-4">
         <!-- Student -->
-        <div class="form-group">
-          <label class="form-label">
-            Sinh Viên <span class="required">*</span>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Sinh Viên <span class="text-red-500">*</span>
           </label>
           <select 
-            class="form-input"
-            [class.error]="validationErrors.studentId"
+            class="w-full px-4 py-2.5 border-2 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+            [class.border-red-300]="validationErrors.studentId"
             [(ngModel)]="currentGrade.studentId"
             name="studentId"
             required
@@ -169,19 +310,19 @@
               {{ student.studentId }} - {{ student.fullName }}
             </option>
           </select>
-          <small class="error-text" *ngIf="validationErrors.studentId">
+          <small class="block mt-1 text-red-600 text-xs" *ngIf="validationErrors.studentId">
             {{ validationErrors.studentId }}
           </small>
         </div>
 
         <!-- Course -->
-        <div class="form-group">
-          <label class="form-label">
-            Môn Học <span class="required">*</span>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Môn Học <span class="text-red-500">*</span>
           </label>
           <select 
-            class="form-input"
-            [class.error]="validationErrors.courseId"
+            class="w-full px-4 py-2.5 border-2 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+            [class.border-red-300]="validationErrors.courseId"
             [(ngModel)]="currentGrade.courseId"
             name="courseId"
             required
@@ -191,20 +332,20 @@
               {{ course.courseId }} - {{ course.courseName }}
             </option>
           </select>
-          <small class="error-text" *ngIf="validationErrors.courseId">
+          <small class="block mt-1 text-red-600 text-xs" *ngIf="validationErrors.courseId">
             {{ validationErrors.courseId }}
           </small>
         </div>
 
         <!-- Score -->
-        <div class="form-group">
-          <label class="form-label">
-            Điểm <span class="required">*</span>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Điểm <span class="text-red-500">*</span>
           </label>
           <input 
             type="number" 
-            class="form-input"
-            [class.error]="validationErrors.score"
+            class="w-full px-4 py-2.5 border-2 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+            [class.border-red-300]="validationErrors.score"
             [(ngModel)]="currentGrade.score"
             (input)="onScoreChange()"
             name="score"
@@ -214,16 +355,24 @@
             step="0.01"
             required
           />
-          <small class="error-text" *ngIf="validationErrors.score">
+          <small class="block mt-1 text-red-600 text-xs" *ngIf="validationErrors.score">
             {{ validationErrors.score }}
           </small>
+          <small class="block mt-1 text-gray-500 text-xs">Nhập điểm từ 0 đến 10 (tối đa 2 chữ số thập phân)</small>
         </div>
 
         <!-- Classification Preview -->
-        <div class="form-group" *ngIf="previewClassification">
-          <label class="form-label">Xếp Loại Dự Kiến</label>
-          <div class="classification-preview">
-            <span class="classification-badge" [ngClass]="getClassificationClass(previewClassification)">
+        <div *ngIf="previewClassification" class="bg-gradient-to-r from-indigo-50 to-purple-50 p-4 rounded-lg border-2 border-indigo-200">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">🏆 Xếp Loại Dự Kiến</label>
+          <div class="flex items-center gap-3">
+            <span class="px-4 py-2 rounded-full text-sm font-bold shadow-sm" [ngClass]="{
+              'bg-gradient-to-r from-green-100 to-green-200 text-green-800': previewClassification === 'Xuất sắc',
+              'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800': previewClassification === 'Giỏi',
+              'bg-gradient-to-r from-cyan-100 to-cyan-200 text-cyan-800': previewClassification === 'Khá',
+              'bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800': previewClassification === 'Trung bình',
+              'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-800': previewClassification === 'Yếu',
+              'bg-gradient-to-r from-red-100 to-red-200 text-red-800': previewClassification === 'Kém'
+            }">
               {{ previewClassification }}
             </span>
           </div>
@@ -231,12 +380,21 @@
       </form>
     </div>
 
-    <div class="modal-footer">
-      <button class="btn btn-secondary" (click)="closeAddModal()">
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t">
+      <button 
+        (click)="closeAddModal()" 
+        class="px-5 py-2.5 bg-white border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-semibold transition-all duration-200"
+      >
         Hủy
       </button>
-      <button class="btn btn-primary" (click)="saveGrade()">
-        <span class="icon">💾</span>
+      <button 
+        (click)="saveGrade()" 
+        class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z"/>
+        </svg>
         Lưu
       </button>
     </div>
@@ -244,46 +402,59 @@
 </div>
 
 <!-- Edit Grade Modal -->
-<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
-  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2 class="modal-title">✏️ Sửa Điểm</h2>
-      <button class="modal-close" (click)="closeEditModal()">✕</button>
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+        </svg>
+        Sửa Điểm
+      </h2>
+      <button (click)="closeEditModal()" class="text-white hover:bg-white/20 rounded-lg p-1 transition-colors duration-200">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
     </div>
     
-    <div class="modal-body">
-      <form class="form-grid-single">
+    <!-- Modal Body -->
+    <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+      <form class="space-y-4">
         <!-- Student (disabled) -->
-        <div class="form-group">
-          <label class="form-label">Sinh Viên</label>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Sinh Viên</label>
           <input 
             type="text" 
-            class="form-input"
+            class="w-full px-4 py-2.5 border-2 rounded-lg bg-gray-100 text-gray-500"
             [value]="currentGrade.studentId + ' - ' + currentGrade.studentName"
             disabled
           />
+          <small class="block mt-1 text-gray-500 text-xs">Không thể thay đổi sinh viên</small>
         </div>
 
         <!-- Course (disabled) -->
-        <div class="form-group">
-          <label class="form-label">Môn Học</label>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Môn Học</label>
           <input 
             type="text" 
-            class="form-input"
+            class="w-full px-4 py-2.5 border-2 rounded-lg bg-gray-100 text-gray-500"
             [value]="currentGrade.courseId + ' - ' + currentGrade.courseName"
             disabled
           />
+          <small class="block mt-1 text-gray-500 text-xs">Không thể thay đổi môn học</small>
         </div>
 
         <!-- Score -->
-        <div class="form-group">
-          <label class="form-label">
-            Điểm <span class="required">*</span>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Điểm <span class="text-red-500">*</span>
           </label>
           <input 
             type="number" 
-            class="form-input"
-            [class.error]="validationErrors.score"
+            class="w-full px-4 py-2.5 border-2 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200"
+            [class.border-red-300]="validationErrors.score"
             [(ngModel)]="currentGrade.score"
             (input)="onScoreChange()"
             name="score"
@@ -293,16 +464,24 @@
             step="0.01"
             required
           />
-          <small class="error-text" *ngIf="validationErrors.score">
+          <small class="block mt-1 text-red-600 text-xs" *ngIf="validationErrors.score">
             {{ validationErrors.score }}
           </small>
+          <small class="block mt-1 text-gray-500 text-xs">Nhập điểm từ 0 đến 10 (tối đa 2 chữ số thập phân)</small>
         </div>
 
         <!-- Classification Preview -->
-        <div class="form-group" *ngIf="previewClassification">
-          <label class="form-label">Xếp Loại Dự Kiến</label>
-          <div class="classification-preview">
-            <span class="classification-badge" [ngClass]="getClassificationClass(previewClassification)">
+        <div *ngIf="previewClassification" class="bg-gradient-to-r from-indigo-50 to-purple-50 p-4 rounded-lg border-2 border-indigo-200">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">🏆 Xếp Loại Dự Kiến</label>
+          <div class="flex items-center gap-3">
+            <span class="px-4 py-2 rounded-full text-sm font-bold shadow-sm" [ngClass]="{
+              'bg-gradient-to-r from-green-100 to-green-200 text-green-800': previewClassification === 'Xuất sắc',
+              'bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800': previewClassification === 'Giỏi',
+              'bg-gradient-to-r from-cyan-100 to-cyan-200 text-cyan-800': previewClassification === 'Khá',
+              'bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800': previewClassification === 'Trung bình',
+              'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-800': previewClassification === 'Yếu',
+              'bg-gradient-to-r from-red-100 to-red-200 text-red-800': previewClassification === 'Kém'
+            }">
               {{ previewClassification }}
             </span>
           </div>
@@ -310,12 +489,21 @@
       </form>
     </div>
 
-    <div class="modal-footer">
-      <button class="btn btn-secondary" (click)="closeEditModal()">
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t">
+      <button 
+        (click)="closeEditModal()" 
+        class="px-5 py-2.5 bg-white border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-semibold transition-all duration-200"
+      >
         Hủy
       </button>
-      <button class="btn btn-primary" (click)="saveGrade()">
-        <span class="icon">💾</span>
+      <button 
+        (click)="saveGrade()" 
+        class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z"/>
+        </svg>
         Cập Nhật
       </button>
     </div>
@@ -323,30 +511,73 @@
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
-  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2 class="modal-title">⚠️ Xác Nhận Xóa</h2>
-      <button class="modal-close" (click)="closeDeleteModal()">✕</button>
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"/>
+        </svg>
+        Xác Nhận Xóa
+      </h2>
+      <button (click)="closeDeleteModal()" class="text-white hover:bg-white/20 rounded-lg p-1 transition-colors duration-200">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
     </div>
     
-    <div class="modal-body">
-      <div class="confirm-message">
-        <div class="confirm-icon">🗑️</div>
-        <p>Bạn có chắc chắn muốn xóa điểm:</p>
-        <p><strong>{{ gradeToDelete?.studentName }} - {{ gradeToDelete?.courseName }}</strong></p>
-        <p>Điểm: <strong>{{ gradeToDelete?.score?.toFixed(2) }}</strong> - Xếp loại: <strong>{{ gradeToDelete?.classification }}</strong></p>
-        <p class="text-warning">⚠️ Hành động này không thể hoàn tác!</p>
+    <!-- Modal Body -->
+    <div class="p-6">
+      <div class="text-center space-y-4">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+            <svg class="w-10 h-10 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <p class="text-gray-700 text-sm mb-2">Bạn có chắc chắn muốn xóa điểm:</p>
+          <div class="bg-gray-50 p-3 rounded-lg mb-2">
+            <p class="text-base font-bold text-gray-900">{{ gradeToDelete?.studentName }}</p>
+            <p class="text-sm text-gray-600">{{ gradeToDelete?.courseName }}</p>
+            <div class="flex items-center justify-center gap-3 mt-2">
+              <span class="text-lg font-bold text-indigo-600">Điểm: {{ gradeToDelete?.score?.toFixed(2) }}</span>
+              <span class="px-2 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                {{ gradeToDelete?.classification }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
+          <p class="text-yellow-800 text-sm font-medium flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"/>
+            </svg>
+            Hành động này không thể hoàn tác!
+          </p>
+        </div>
       </div>
     </div>
 
-    <div class="modal-footer">
-      <button class="btn btn-secondary" (click)="closeDeleteModal()">
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t">
+      <button 
+        (click)="closeDeleteModal()" 
+        class="px-5 py-2.5 bg-white border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-semibold transition-all duration-200"
+      >
         Hủy
       </button>
-      <button class="btn btn-danger" (click)="deleteGrade()">
-        <span class="icon">🗑️</span>
-        Xóa
+      <button 
+        (click)="deleteGrade()" 
+        class="px-5 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+        </svg>
+        Xóa Điểm
       </button>
     </div>
   </div>

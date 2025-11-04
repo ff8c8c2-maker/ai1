@@ -9,6 +9,7 @@ import { TeachersService } from '../../services/teachers.service';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
 import { Class, Department, Teacher } from '../../models/models';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 @Component({
   selector: 'app-classes',
@@ -87,19 +88,39 @@ export class ClassesComponent implements OnInit, OnDestroy {
 
   loadClasses(): void {
     this.isLoading = true;
+    
+    const queryParams = {
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize,
+      searchString: this.searchString || undefined,
+      departmentId: this.selectedDepartmentId || undefined
+    };
+    
     this.classesService.getClasses(this.currentPage, this.pageSize, this.searchString, this.selectedDepartmentId)
       .subscribe({
         next: (response) => {
-          console.log('✅ Classes loaded:', response);
           this.classes = response.data;
           this.totalCount = response.totalCount;
           this.totalPages = response.totalPages;
           this.currentPage = response.pageNumber;
           this.isLoading = false;
+          
+          ErrorHandler.logSuccess(
+            'ClassesComponent',
+            'READ',
+            `Loaded ${response.data.length} classes (Page ${this.currentPage}/${this.totalPages})`,
+            { totalCount: this.totalCount, queryParams }
+          );
         },
         error: (error) => {
-          console.error('❌ Error loading classes:', error);
-          this.showError('Lỗi khi tải danh sách lớp học');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'ClassesComponent',
+            'READ',
+            '/api/classes',
+            queryParams
+          );
+          this.showError(errorDetails.message);
           this.isLoading = false;
         }
       });
@@ -109,9 +130,21 @@ export class ClassesComponent implements OnInit, OnDestroy {
     this.departmentsService.getDepartments().subscribe({
       next: (departments) => {
         this.departments = departments;
+        ErrorHandler.logSuccess(
+          'ClassesComponent',
+          'READ',
+          `Loaded ${departments.length} departments`
+        );
       },
       error: (error) => {
-        console.error('❌ Error loading departments:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'ClassesComponent',
+          'READ',
+          '/api/departments',
+          null
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -121,22 +154,47 @@ export class ClassesComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.teachers = response.items;
         this.filteredTeachers = response.items;
+        ErrorHandler.logSuccess(
+          'ClassesComponent',
+          'READ',
+          `Loaded ${response.items.length} teachers`
+        );
       },
       error: (error) => {
-        console.error('❌ Error loading teachers:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'ClassesComponent',
+          'READ',
+          '/api/teachers',
+          { pageNumber: 1, pageSize: 100 }
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
 
   onDepartmentChange(): void {
-    this.currentPage = 1;
-    this.loadClasses();
-    
-    // Filter teachers by selected department
-    if (this.currentClass.departmentId) {
-      this.filteredTeachers = this.teachers.filter(t => t.departmentId === this.currentClass.departmentId);
+    // ✅ Nếu đang trong modal (thêm/sửa lớp)
+    if (this.isModalOpen) {
+      // Reset GVCN khi đổi khoa để tránh chọn giáo viên không thuộc khoa mới
+      this.currentClass.teacherId = '';
+      
+      // Filter teachers by selected department
+      if (this.currentClass.departmentId) {
+        this.filteredTeachers = this.teachers.filter(t => t.departmentId === this.currentClass.departmentId);
+        
+        // Thông báo nếu khoa không có giáo viên
+        if (this.filteredTeachers.length === 0) {
+          console.warn(`⚠️ Khoa ${this.currentClass.departmentId} chưa có giáo viên nào`);
+        }
+      } else {
+        // Nếu bỏ chọn khoa → không hiển thị giáo viên nào (buộc phải chọn khoa trước)
+        this.filteredTeachers = [];
+      }
     } else {
-      this.filteredTeachers = this.teachers;
+      // ✅ Nếu đang ở trang list (filter danh sách lớp)
+      this.currentPage = 1;
+      this.loadClasses();
     }
   }
 
@@ -155,7 +213,8 @@ export class ClassesComponent implements OnInit, OnDestroy {
   openAddModal(): void {
     this.isEditMode = false;
     this.currentClass = this.getEmptyClass();
-    this.filteredTeachers = this.teachers;
+    // ✅ Khởi tạo rỗng - buộc phải chọn khoa trước khi chọn GVCN
+    this.filteredTeachers = [];
     this.validationErrors = {};
     this.isModalOpen = true;
   }
@@ -192,13 +251,25 @@ export class ClassesComponent implements OnInit, OnDestroy {
       this.classesService.updateClass(this.currentClass.classId, this.currentClass)
         .subscribe({
           next: () => {
+            ErrorHandler.logSuccess(
+              'ClassesComponent',
+              'UPDATE',
+              `Class ${this.currentClass.classId} updated successfully`,
+              this.currentClass
+            );
             this.showSuccess('Cập nhật lớp học thành công');
             this.closeModal();
             this.loadClasses();
           },
           error: (error) => {
-            console.error('❌ Error updating class:', error);
-            this.showError(error.error?.message || 'Lỗi khi cập nhật lớp học');
+            const errorDetails = ErrorHandler.handleError(
+              error,
+              'ClassesComponent',
+              'UPDATE',
+              `/api/classes/${this.currentClass.classId}`,
+              this.currentClass
+            );
+            this.showError(errorDetails.message);
             this.isLoading = false;
           }
         });
@@ -206,13 +277,25 @@ export class ClassesComponent implements OnInit, OnDestroy {
       this.classesService.createClass(this.currentClass)
         .subscribe({
           next: () => {
+            ErrorHandler.logSuccess(
+              'ClassesComponent',
+              'CREATE',
+              `Class ${this.currentClass.classId} created successfully`,
+              this.currentClass
+            );
             this.showSuccess('Thêm lớp học thành công');
             this.closeModal();
             this.loadClasses();
           },
           error: (error) => {
-            console.error('❌ Error creating class:', error);
-            this.showError(error.error?.message || 'Lỗi khi thêm lớp học');
+            const errorDetails = ErrorHandler.handleError(
+              error,
+              'ClassesComponent',
+              'CREATE',
+              '/api/classes',
+              this.currentClass
+            );
+            this.showError(errorDetails.message);
             this.isLoading = false;
           }
         });
@@ -236,13 +319,25 @@ export class ClassesComponent implements OnInit, OnDestroy {
     this.classesService.deleteClass(this.classToDelete)
       .subscribe({
         next: () => {
+          ErrorHandler.logSuccess(
+            'ClassesComponent',
+            'DELETE',
+            `Class ${this.classToDelete} deleted successfully`,
+            { classId: this.classToDelete }
+          );
           this.showSuccess('Xóa lớp học thành công');
           this.cancelDelete();
           this.loadClasses();
         },
         error: (error) => {
-          console.error('❌ Error deleting class:', error);
-          this.showError(error.error?.message || 'Lỗi khi xóa lớp học');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'ClassesComponent',
+            'DELETE',
+            `/api/classes/${this.classToDelete}`,
+            { classId: this.classToDelete }
+          );
+          this.showError(errorDetails.message);
           this.isLoading = false;
           this.cancelDelete();
         }
@@ -250,6 +345,11 @@ export class ClassesComponent implements OnInit, OnDestroy {
   }
 
   exportToExcel(): void {
+    const queryParams = {
+      searchString: this.searchString,
+      departmentId: this.selectedDepartmentId
+    };
+    
     this.classesService.exportToExcel(this.searchString, this.selectedDepartmentId)
       .subscribe({
         next: (blob) => {
@@ -259,16 +359,34 @@ export class ClassesComponent implements OnInit, OnDestroy {
           link.download = `DanhSachLopHoc_${new Date().getTime()}.xlsx`;
           link.click();
           window.URL.revokeObjectURL(url);
+          
+          ErrorHandler.logSuccess(
+            'ClassesComponent',
+            'EXPORT',
+            'Excel export completed successfully',
+            queryParams
+          );
           this.showSuccess('Xuất Excel thành công');
         },
         error: (error) => {
-          console.error('❌ Error exporting to Excel:', error);
-          this.showError('Lỗi khi xuất file Excel');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'ClassesComponent',
+            'EXPORT',
+            '/api/classes/export/excel',
+            queryParams
+          );
+          this.showError(errorDetails.message);
         }
       });
   }
 
   exportToPdf(): void {
+    const queryParams = {
+      searchString: this.searchString,
+      departmentId: this.selectedDepartmentId
+    };
+    
     this.classesService.exportToPdf(this.searchString, this.selectedDepartmentId)
       .subscribe({
         next: (blob) => {
@@ -278,11 +396,24 @@ export class ClassesComponent implements OnInit, OnDestroy {
           link.download = `DanhSachLopHoc_${new Date().getTime()}.pdf`;
           link.click();
           window.URL.revokeObjectURL(url);
+          
+          ErrorHandler.logSuccess(
+            'ClassesComponent',
+            'EXPORT',
+            'PDF export completed successfully',
+            queryParams
+          );
           this.showSuccess('Xuất PDF thành công');
         },
         error: (error) => {
-          console.error('❌ Error exporting to PDF:', error);
-          this.showError('Lỗi khi xuất file PDF');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'ClassesComponent',
+            'EXPORT',
+            '/api/classes/export/pdf',
+            queryParams
+          );
+          this.showError(errorDetails.message);
         }
       });
   }
@@ -315,10 +446,18 @@ export class ClassesComponent implements OnInit, OnDestroy {
       isValid = false;
     }
 
-    // Teacher validation
-    if (!this.currentClass.teacherId || this.currentClass.teacherId === '') {
-      this.validationErrors.teacherId = 'Giáo viên chủ nhiệm là bắt buộc';
-      isValid = false;
+    // ✅ Teacher validation - KHÔNG BẮT BUỘC, nhưng nếu chọn thì phải thuộc đúng khoa
+    if (this.currentClass.teacherId && this.currentClass.teacherId !== '') {
+      // Kiểm tra giáo viên có thuộc khoa đã chọn không
+      const selectedTeacher = this.teachers.find(t => t.teacherId === this.currentClass.teacherId);
+      if (selectedTeacher && selectedTeacher.departmentId !== this.currentClass.departmentId) {
+        this.validationErrors.teacherId = 'Giáo viên không thuộc khoa đã chọn';
+        isValid = false;
+      }
+    }
+    // ⚠️ CẢNH BÁO nếu không chọn GVCN (không block submit)
+    else if (!this.currentClass.teacherId || this.currentClass.teacherId === '') {
+      console.warn('⚠️ Lớp học chưa có GVCN - có thể gán sau');
     }
 
     return isValid;

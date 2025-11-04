@@ -85,8 +85,8 @@ export class LoginComponent {
   loginDemo(role: 'admin' | 'teacher' | 'student'): void {
     const demoAccounts = {
       admin: { username: 'admin', password: 'admin123' },
-      teacher: { username: 'nvanh', password: 'teacher123' },
-      student: { username: 'ttbinh', password: 'student123' }  // Changed from 'nvan' to 'ttbinh' (SV002)
+      teacher: { username: 'nvanh', password: 'teacher123' },    // ✅ GV001 - Nguyen Van Anh
+      student: { username: 'lmcuong', password: 'student123' }   // ✅ SV003 - Le Minh Cuong
     };
 
     this.credentials = demoAccounts[role];

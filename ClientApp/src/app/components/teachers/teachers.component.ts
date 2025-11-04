@@ -8,6 +8,7 @@ import { DepartmentsService } from '../../services/departments.service';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
 import { Teacher, Department } from '../../models/models';
+import { ErrorHandler } from '../../utils/error-handler.util';
 
 @Component({
   selector: 'app-teachers',
@@ -81,26 +82,38 @@ export class TeachersComponent implements OnInit, OnDestroy {
 
   loadTeachers(): void {
     this.isLoading = true;
+    
+    const queryParams = {
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize,
+      searchString: this.searchString || undefined
+    };
+    
     this.teachersService.getTeachers(this.currentPage, this.pageSize, this.searchString)
       .subscribe({
         next: (response) => {
-          console.log('✅ Teachers loaded:', response);
           this.teachers = response.items;
           this.totalCount = response.totalCount;
           this.totalPages = response.totalPages;
           this.currentPage = response.pageNumber;
           this.isLoading = false;
+          
+          ErrorHandler.logSuccess(
+            'TeachersComponent',
+            'READ',
+            `Loaded ${response.items.length} teachers (Page ${this.currentPage}/${this.totalPages})`,
+            { totalCount: this.totalCount, queryParams }
+          );
         },
         error: (error) => {
-          console.error('❌ Error loading teachers:', error);
-          console.error('❌ Error details:', {
-            message: error.message,
-            status: error.status,
-            statusText: error.statusText,
-            url: error.url,
-            error: error.error
-          });
-          this.showError(error.error?.message || 'Lỗi khi tải danh sách giáo viên');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'TeachersComponent',
+            'READ',
+            '/api/teachers',
+            queryParams
+          );
+          this.showError(errorDetails.message);
           this.isLoading = false;
         }
       });
@@ -110,9 +123,21 @@ export class TeachersComponent implements OnInit, OnDestroy {
     this.departmentsService.getDepartments().subscribe({
       next: (departments) => {
         this.departments = departments;
+        ErrorHandler.logSuccess(
+          'TeachersComponent',
+          'READ',
+          `Loaded ${departments.length} departments`
+        );
       },
       error: (error) => {
-        console.error('❌ Error loading departments:', error);
+        const errorDetails = ErrorHandler.handleError(
+          error,
+          'TeachersComponent',
+          'READ',
+          '/api/departments',
+          null
+        );
+        this.showError(errorDetails.message);
       }
     });
   }
@@ -164,13 +189,25 @@ export class TeachersComponent implements OnInit, OnDestroy {
       this.teachersService.updateTeacher(this.currentTeacher.teacherId, this.currentTeacher)
         .subscribe({
           next: () => {
+            ErrorHandler.logSuccess(
+              'TeachersComponent',
+              'UPDATE',
+              `Teacher ${this.currentTeacher.teacherId} updated successfully`,
+              this.currentTeacher
+            );
             this.showSuccess('Cập nhật giáo viên thành công');
             this.closeModal();
             this.loadTeachers();
           },
           error: (error) => {
-            console.error('❌ Error updating teacher:', error);
-            this.showError(error.error?.message || 'Lỗi khi cập nhật giáo viên');
+            const errorDetails = ErrorHandler.handleError(
+              error,
+              'TeachersComponent',
+              'UPDATE',
+              `/api/teachers/${this.currentTeacher.teacherId}`,
+              this.currentTeacher
+            );
+            this.showError(errorDetails.message);
             this.isLoading = false;
           }
         });
@@ -178,13 +215,25 @@ export class TeachersComponent implements OnInit, OnDestroy {
       this.teachersService.createTeacher(this.currentTeacher)
         .subscribe({
           next: () => {
+            ErrorHandler.logSuccess(
+              'TeachersComponent',
+              'CREATE',
+              `Teacher ${this.currentTeacher.teacherId} created successfully`,
+              this.currentTeacher
+            );
             this.showSuccess('Thêm giáo viên thành công');
             this.closeModal();
             this.loadTeachers();
           },
           error: (error) => {
-            console.error('❌ Error creating teacher:', error);
-            this.showError(error.error?.message || 'Lỗi khi thêm giáo viên');
+            const errorDetails = ErrorHandler.handleError(
+              error,
+              'TeachersComponent',
+              'CREATE',
+              '/api/teachers',
+              this.currentTeacher
+            );
+            this.showError(errorDetails.message);
             this.isLoading = false;
           }
         });
@@ -208,13 +257,25 @@ export class TeachersComponent implements OnInit, OnDestroy {
     this.teachersService.deleteTeacher(this.teacherToDelete)
       .subscribe({
         next: () => {
+          ErrorHandler.logSuccess(
+            'TeachersComponent',
+            'DELETE',
+            `Teacher ${this.teacherToDelete} deleted successfully`,
+            { teacherId: this.teacherToDelete }
+          );
           this.showSuccess('Xóa giáo viên thành công');
           this.cancelDelete();
           this.loadTeachers();
         },
         error: (error) => {
-          console.error('❌ Error deleting teacher:', error);
-          this.showError(error.error?.message || 'Lỗi khi xóa giáo viên');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'TeachersComponent',
+            'DELETE',
+            `/api/teachers/${this.teacherToDelete}`,
+            { teacherId: this.teacherToDelete }
+          );
+          this.showError(errorDetails.message);
           this.isLoading = false;
           this.cancelDelete();
         }
@@ -231,11 +292,24 @@ export class TeachersComponent implements OnInit, OnDestroy {
           link.download = `DanhSachGiaoVien_${new Date().getTime()}.xlsx`;
           link.click();
           window.URL.revokeObjectURL(url);
+          
+          ErrorHandler.logSuccess(
+            'TeachersComponent',
+            'EXPORT',
+            'Excel export completed successfully',
+            { searchString: this.searchString }
+          );
           this.showSuccess('Xuất Excel thành công');
         },
         error: (error) => {
-          console.error('❌ Error exporting to Excel:', error);
-          this.showError('Lỗi khi xuất file Excel');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'TeachersComponent',
+            'EXPORT',
+            '/api/teachers/export/excel',
+            { searchString: this.searchString }
+          );
+          this.showError(errorDetails.message);
         }
       });
   }
@@ -250,11 +324,24 @@ export class TeachersComponent implements OnInit, OnDestroy {
           link.download = `DanhSachGiaoVien_${new Date().getTime()}.pdf`;
           link.click();
           window.URL.revokeObjectURL(url);
+          
+          ErrorHandler.logSuccess(
+            'TeachersComponent',
+            'EXPORT',
+            'PDF export completed successfully',
+            { searchString: this.searchString }
+          );
           this.showSuccess('Xuất PDF thành công');
         },
         error: (error) => {
-          console.error('❌ Error exporting to PDF:', error);
-          this.showError('Lỗi khi xuất file PDF');
+          const errorDetails = ErrorHandler.handleError(
+            error,
+            'TeachersComponent',
+            'EXPORT',
+            '/api/teachers/export/pdf',
+            { searchString: this.searchString }
+          );
+          this.showError(errorDetails.message);
         }
       });
   }

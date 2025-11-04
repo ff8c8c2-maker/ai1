@@ -22,6 +22,7 @@ interface MenuItem {
 export class LayoutComponent implements OnInit {
   isSidebarOpen: boolean = true;
   isMobileMenuOpen: boolean = false;
+  isMobile: boolean = false;
   currentRoute: string = '';
   userRole: string | null = null;
   userName: string = '';
@@ -71,6 +72,7 @@ export class LayoutComponent implements OnInit {
   }
 
   checkScreenSize(): void {
+    this.isMobile = window.innerWidth < 1024; // lg breakpoint
     if (window.innerWidth >= 768) {
       this.isMobileMenuOpen = false;
       this.isSidebarOpen = true;
@@ -85,6 +87,10 @@ export class LayoutComponent implements OnInit {
     } else {
       this.isSidebarOpen = !this.isSidebarOpen;
     }
+  }
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
   closeMobileMenu(): void {

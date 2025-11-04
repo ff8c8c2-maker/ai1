@@ -1,88 +1,189 @@
-<div class="layout-container">
+<div class="flex h-screen bg-gray-50 overflow-hidden">
   
-  <!-- Sidebar -->
-  <aside class="sidebar" [class.open]="isSidebarOpen" [class.mobile-open]="isMobileMenuOpen">
-    <div class="sidebar-header">
-      <div class="logo">
-        <span class="logo-icon">🎓</span>
-        <span class="logo-text" *ngIf="isSidebarOpen">Student MS</span>
+  <!-- Sidebar - Desktop -->
+  <aside 
+    class="fixed inset-y-0 left-0 z-30 flex flex-col bg-gradient-to-b from-gray-900 to-gray-800 text-white transition-all duration-300 shadow-2xl"
+    [class.w-64]="isSidebarOpen"
+    [class.w-20]="!isSidebarOpen"
+    [class.-translate-x-full]="!isMobileMenuOpen && isMobile"
+    [class.translate-x-0]="isMobileMenuOpen || !isMobile"
+  >
+    
+    <!-- Logo Header -->
+    <div class="flex items-center justify-between p-4 border-b border-gray-700">
+      <div class="flex items-center gap-3 overflow-hidden">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+          <span class="text-2xl">🎓</span>
+        </div>
+        <span class="font-bold text-lg whitespace-nowrap transition-opacity duration-300" 
+              [class.opacity-100]="isSidebarOpen" 
+              [class.opacity-0]="!isSidebarOpen"
+              *ngIf="isSidebarOpen">
+          Student MS
+        </span>
       </div>
-      <button class="sidebar-toggle desktop-only" (click)="toggleSidebar()" *ngIf="isSidebarOpen">
-        <span class="icon">{{ isSidebarOpen ? '◀' : '▶' }}</span>
+      <button 
+        (click)="toggleSidebar()"
+        class="hidden lg:block p-2 hover:bg-white/10 rounded-lg transition-colors"
+        *ngIf="!isMobile"
+      >
+        <svg class="w-5 h-5 transition-transform duration-300" [class.rotate-180]="!isSidebarOpen" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
+        </svg>
       </button>
     </div>
 
     <!-- User Profile Section -->
-    <div class="user-profile" *ngIf="isSidebarOpen">
-      <div class="user-avatar">
-        <span class="avatar-text">{{ userName.charAt(0).toUpperCase() }}</span>
-      </div>
-      <div class="user-info">
-        <h4 class="user-name">{{ userName }}</h4>
-        <p class="user-email">{{ userEmail }}</p>
-        <span class="user-role" [ngClass]="getRoleBadgeClass()">{{ userRole }}</span>
+    <div 
+      class="p-4 border-b border-gray-700 transition-all duration-300"
+      [class.opacity-100]="isSidebarOpen"
+      [class.opacity-0]="!isSidebarOpen"
+      *ngIf="isSidebarOpen"
+    >
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg shadow-lg">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-bold text-sm truncate">{{ userName }}</h4>
+          <p class="text-xs text-gray-400 truncate">{{ userEmail }}</p>
+          <span 
+            class="inline-block px-2 py-0.5 rounded-full text-xs font-bold mt-1"
+            [ngClass]="{
+              'bg-gradient-to-r from-red-500 to-red-600': userRole === 'Admin',
+              'bg-gradient-to-r from-purple-500 to-purple-600': userRole === 'Teacher',
+              'bg-gradient-to-r from-blue-500 to-blue-600': userRole === 'Student'
+            }"
+          >
+            {{ userRole }}
+          </span>
+        </div>
       </div>
     </div>
 
     <!-- Navigation Menu -->
-    <nav class="sidebar-nav">
-      <ul class="nav-list">
-        <li class="nav-item" *ngFor="let item of menuItems">
-          <a 
-            *ngIf="hasAccess(item.roles)"
-            [routerLink]="item.route" 
-            class="nav-link"
-            [class.active]="isActive(item.route)"
-            (click)="closeMobileMenu()"
-          >
-            <span class="nav-icon">{{ item.icon }}</span>
-            <span class="nav-label" *ngIf="isSidebarOpen">{{ item.label }}</span>
-            <span class="nav-badge" *ngIf="item.badge && isSidebarOpen">{{ item.badge }}</span>
-          </a>
-        </li>
-      </ul>
+    <nav class="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800">
+      <ng-container *ngFor="let item of menuItems">
+        <ng-container *ngIf="hasAccess(item.roles)">
+          <div [routerLink]="item.route" (click)="closeMobileMenu()" class="flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 group relative overflow-hidden cursor-pointer hover:bg-white/10">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-white rounded-r-full" [class.opacity-100]="isActive(item.route)" [class.opacity-0]="!isActive(item.route)"></div>
+            <span class="text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">{{ item.icon }}</span>
+            <span class="font-medium truncate" [class.opacity-100]="isSidebarOpen" [class.opacity-0]="!isSidebarOpen" *ngIf="isSidebarOpen">{{ item.label }}</span>
+            <span class="ml-auto px-2 py-0.5 bg-red-500 rounded-full text-xs font-bold animate-pulse" *ngIf="item.badge && isSidebarOpen">{{ item.badge }}</span>
+          </div>
+        </ng-container>
+      </ng-container>
     </nav>
 
     <!-- Logout Button -->
-    <div class="sidebar-footer">
-      <button class="logout-btn" (click)="logout()">
-        <span class="nav-icon">🚪</span>
-        <span class="nav-label" *ngIf="isSidebarOpen">Đăng xuất</span>
+    <div class="p-4 border-t border-gray-700">
+      <button 
+        (click)="logout()"
+        class="w-full flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-red-600/20 transition-all duration-200 group"
+      >
+        <span class="text-2xl flex-shrink-0 group-hover:scale-110 transition-transform duration-200">🚪</span>
+        <span 
+          class="font-medium truncate transition-opacity duration-300"
+          [class.opacity-100]="isSidebarOpen"
+          [class.opacity-0]="!isSidebarOpen"
+          *ngIf="isSidebarOpen"
+        >
+          Đăng xuất
+        </span>
       </button>
     </div>
   </aside>
 
   <!-- Mobile Overlay -->
-  <div class="mobile-overlay" *ngIf="isMobileMenuOpen" (click)="closeMobileMenu()"></div>
+  <div 
+    class="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 lg:hidden transition-opacity duration-300"
+    [class.opacity-100]="isMobileMenuOpen"
+    [class.opacity-0]="!isMobileMenuOpen"
+    [class.pointer-events-none]="!isMobileMenuOpen"
+    *ngIf="isMobile"
+    (click)="closeMobileMenu()"
+  ></div>
 
-  <!-- Main Content -->
-  <div class="main-content" [class.sidebar-open]="isSidebarOpen">
+  <!-- Main Content Area -->
+  <div 
+    class="flex-1 flex flex-col transition-all duration-300 overflow-hidden"
+    [class.lg:ml-64]="isSidebarOpen && !isMobile"
+    [class.lg:ml-20]="!isSidebarOpen && !isMobile"
+  >
     
     <!-- Top Bar -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="menu-toggle" (click)="toggleSidebar()">
-          <span class="hamburger-icon">☰</span>
-        </button>
-        <h1 class="page-title">Student Management System</h1>
-      </div>
-      
-      <div class="topbar-right">
-        <div class="user-menu">
-          <span class="user-greeting">Xin chào, <strong>{{ userName }}</strong></span>
-          <div class="user-avatar-small">
-            {{ userName.charAt(0).toUpperCase() }}
+    <header class="bg-white shadow-md z-10 sticky top-0">
+      <div class="flex items-center justify-between px-4 py-3">
+        
+        <!-- Left Section -->
+        <div class="flex items-center gap-4">
+          <!-- Mobile Menu Toggle -->
+          <button 
+            (click)="toggleMobileMenu()"
+            class="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <svg class="w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/>
+            </svg>
+          </button>
+          
+          <!-- Desktop Sidebar Toggle -->
+          <button 
+            (click)="toggleSidebar()"
+            class="hidden lg:block p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <svg class="w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/>
+            </svg>
+          </button>
+          
+          <!-- Page Title -->
+          <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hidden sm:block">
+            Student Management System
+          </h1>
+        </div>
+        
+        <!-- Right Section -->
+        <div class="flex items-center gap-4">
+          <!-- Notifications -->
+          <button class="relative p-2 hover:bg-gray-100 rounded-lg transition-colors group">
+            <svg class="w-6 h-6 text-gray-700 group-hover:text-blue-600 transition-colors" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+            </svg>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+          </button>
+          
+          <!-- User Info -->
+          <div class="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-lg">
+            <span class="text-sm text-gray-600 hidden md:inline">Xin chào,</span>
+            <span class="text-sm font-bold text-gray-900">{{ userName }}</span>
+            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-md">
+              {{ userName.charAt(0).toUpperCase() }}
+            </div>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Page Content -->
-    <main class="content-area">
+    <main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6">
       <router-outlet></router-outlet>
     </main>
 
+    <!-- Footer (Optional) -->
+    <footer class="bg-white border-t border-gray-200 px-4 py-3">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-gray-600">
+        <div class="flex items-center gap-2">
+          <span>© 2025 Student Management System</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="#" class="hover:text-blue-600 transition-colors">Trợ giúp</a>
+          <a href="#" class="hover:text-blue-600 transition-colors">Liên hệ</a>
+          <a href="#" class="hover:text-blue-600 transition-colors">Về chúng tôi</a>
+        </div>
+      </div>
+    </footer>
+
   </div>
 
-  <!-- Floating AI Chat - REMOVED (using app-ai-rag-chat in app.component.html instead) -->
 </div>

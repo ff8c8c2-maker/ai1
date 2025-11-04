@@ -171,10 +171,20 @@ namespace StudentManagementSystem.Controllers.API
                     return BadRequest(new { message = "Khoa không tồn tại" });
                 }
 
-                // Validate TeacherId exists
-                if (!await _context.Teachers.AnyAsync(t => t.TeacherId == classEntity.TeacherId))
+                // ✅ Validate TeacherId - CHỈ kiểm tra nếu được cung cấp (nullable)
+                if (!string.IsNullOrEmpty(classEntity.TeacherId))
                 {
-                    return BadRequest(new { message = "Giáo viên không tồn tại" });
+                    var teacher = await _context.Teachers.FirstOrDefaultAsync(t => t.TeacherId == classEntity.TeacherId);
+                    if (teacher == null)
+                    {
+                        return BadRequest(new { message = "Giáo viên không tồn tại" });
+                    }
+                    
+                    // Kiểm tra giáo viên có thuộc khoa đã chọn không
+                    if (teacher.DepartmentId != classEntity.DepartmentId)
+                    {
+                        return BadRequest(new { message = "Giáo viên chủ nhiệm phải thuộc cùng khoa với lớp học" });
+                    }
                 }
 
                 _context.Classes.Add(classEntity);
@@ -218,10 +228,20 @@ namespace StudentManagementSystem.Controllers.API
                     return BadRequest(new { message = "Khoa không tồn tại" });
                 }
 
-                // Validate TeacherId exists
-                if (!await _context.Teachers.AnyAsync(t => t.TeacherId == classEntity.TeacherId))
+                // ✅ Validate TeacherId - CHỈ kiểm tra nếu được cung cấp (nullable)
+                if (!string.IsNullOrEmpty(classEntity.TeacherId))
                 {
-                    return BadRequest(new { message = "Giáo viên không tồn tại" });
+                    var teacher = await _context.Teachers.FirstOrDefaultAsync(t => t.TeacherId == classEntity.TeacherId);
+                    if (teacher == null)
+                    {
+                        return BadRequest(new { message = "Giáo viên không tồn tại" });
+                    }
+                    
+                    // Kiểm tra giáo viên có thuộc khoa đã chọn không
+                    if (teacher.DepartmentId != classEntity.DepartmentId)
+                    {
+                        return BadRequest(new { message = "Giáo viên chủ nhiệm phải thuộc cùng khoa với lớp học" });
+                    }
                 }
 
                 existingClass.ClassName = classEntity.ClassName;

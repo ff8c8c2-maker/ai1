@@ -1,140 +1,240 @@
-<div class="dashboard-teacher">
-  <div class="dashboard-header">
-    <h1>Dashboard Giảng viên</h1>
-    <p class="subtitle">Thông tin lớp học và môn học được phân công</p>
+<div class="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 p-6">
+  
+  <!-- Page Header -->
+  <div class="mb-8">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="text-5xl">👨‍🏫</span>
+      <div>
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+          Dashboard Giảng viên
+        </h1>
+        <p class="text-gray-600 mt-1">Thông tin lớp học và môn học được phân công</p>
+      </div>
+    </div>
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Đang tải dữ liệu...</p>
+  <div *ngIf="loading" class="flex flex-col items-center justify-center py-20">
+    <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-purple-600 mb-4"></div>
+    <p class="text-gray-600 font-medium text-lg">Đang tải dữ liệu...</p>
   </div>
 
   <!-- Error State -->
-  <div *ngIf="error" class="error-container">
-    <p class="error-message">{{ error }}</p>
-    <button class="btn-retry" (click)="loadDashboardData()">Thử lại</button>
+  <div *ngIf="error" class="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg shadow-md">
+    <div class="flex items-center gap-3 mb-4">
+      <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+      </svg>
+      <p class="text-red-800 font-semibold text-lg">{{ error }}</p>
+    </div>
+    <button 
+      (click)="loadDashboardData()"
+      class="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md"
+    >
+      🔄 Thử lại
+    </button>
   </div>
 
   <!-- Dashboard Content -->
-  <div *ngIf="!loading && !error" class="dashboard-content">
+  <div *ngIf="!loading && !error" class="space-y-8 animate-fadeIn">
     
     <!-- Summary Cards -->
-    <div class="summary-grid">
-      <div class="summary-card card-classes">
-        <div class="card-icon">🏫</div>
-        <div class="card-info">
-          <h3>{{ totalClasses }}</h3>
-          <p>Lớp chủ nhiệm</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Classes Card -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-purple-100 group">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <span class="text-3xl">🏫</span>
+          </div>
+          <div class="text-right">
+            <h3 class="text-4xl font-bold text-green-600">{{ totalClasses }}</h3>
+            <p class="text-gray-600 font-medium mt-1">Lớp chủ nhiệm</p>
+          </div>
         </div>
+        <div class="h-2 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
       </div>
 
-      <div class="summary-card card-courses">
-        <div class="card-icon">📚</div>
-        <div class="card-info">
-          <h3>{{ totalCourses }}</h3>
-          <p>Môn học giảng dạy</p>
+      <!-- Courses Card -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-purple-100 group">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <span class="text-3xl">📚</span>
+          </div>
+          <div class="text-right">
+            <h3 class="text-4xl font-bold text-orange-600">{{ totalCourses }}</h3>
+            <p class="text-gray-600 font-medium mt-1">Môn học giảng dạy</p>
+          </div>
         </div>
+        <div class="h-2 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full"></div>
       </div>
 
-      <div class="summary-card card-students">
-        <div class="card-icon">👨‍🎓</div>
-        <div class="card-info">
-          <h3>{{ totalStudents }}</h3>
-          <p>Tổng sinh viên</p>
+      <!-- Students Card -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 border border-purple-100 group">
+        <div class="flex items-center justify-between mb-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <span class="text-3xl">👨‍🎓</span>
+          </div>
+          <div class="text-right">
+            <h3 class="text-4xl font-bold text-blue-600">{{ totalStudents }}</h3>
+            <p class="text-gray-600 font-medium mt-1">Tổng sinh viên</p>
+          </div>
         </div>
+        <div class="h-2 bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"></div>
       </div>
     </div>
 
     <!-- Classes Section -->
-    <div class="section-container">
-      <div class="section-header">
-        <h2>🏫 Lớp học chủ nhiệm</h2>
-        <a [routerLink]="['/classes']" class="view-all-link">Xem tất cả →</a>
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="text-3xl">🏫</span>
+          Lớp học chủ nhiệm
+        </h2>
+        <a 
+          [routerLink]="['/classes']" 
+          class="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+        >
+          Xem tất cả
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/>
+          </svg>
+        </a>
       </div>
 
-      <div *ngIf="teacherClasses.length === 0" class="empty-state">
-        <p>Bạn chưa được phân công làm chủ nhiệm lớp nào</p>
+      <!-- Empty State -->
+      <div *ngIf="teacherClasses.length === 0" class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+        <span class="text-6xl mb-4 block">📭</span>
+        <p class="text-gray-600 font-medium text-lg">Bạn chưa được phân công làm chủ nhiệm lớp nào</p>
       </div>
 
-      <div *ngIf="teacherClasses.length > 0" class="cards-grid">
-        <div *ngFor="let class of teacherClasses" class="info-card">
-          <div class="card-header">
-            <h3>{{ class.className }}</h3>
-            <span class="badge badge-students">{{ class.studentCount }} SV</span>
+      <!-- Classes Grid -->
+      <div *ngIf="teacherClasses.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let class of teacherClasses" class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-200 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-bold text-gray-900">{{ class.className }}</h3>
+            <span class="px-3 py-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full text-sm font-bold shadow-md">
+              {{ class.studentCount }} SV
+            </span>
           </div>
-          <div class="card-body">
-            <div class="info-row">
-              <span class="label">🏢 Khoa:</span>
-              <span class="value">{{ class.departmentName }}</span>
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center gap-2 text-gray-700">
+              <span class="text-lg">🏢</span>
+              <span class="text-sm font-medium">{{ class.departmentName }}</span>
             </div>
           </div>
-          <div class="card-footer">
-            <a [routerLink]="['/students']" [queryParams]="{ classId: class.classId }" class="card-link">
-              Xem danh sách sinh viên →
-            </a>
-          </div>
+          <a 
+            [routerLink]="['/students']" 
+            [queryParams]="{ classId: class.classId }"
+            class="block w-full text-center px-4 py-2 bg-white border-2 border-green-500 text-green-600 rounded-lg hover:bg-green-500 hover:text-white font-semibold transition-all duration-200"
+          >
+            Xem danh sách sinh viên →
+          </a>
         </div>
       </div>
     </div>
 
     <!-- Courses Section -->
-    <div class="section-container">
-      <div class="section-header">
-        <h2>📚 Môn học giảng dạy</h2>
-        <a [routerLink]="['/courses']" class="view-all-link">Xem tất cả →</a>
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="text-3xl">📚</span>
+          Môn học giảng dạy
+        </h2>
+        <a 
+          [routerLink]="['/courses']" 
+          class="px-4 py-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:scale-105 font-semibold transition-all duration-200 shadow-md flex items-center gap-2"
+        >
+          Xem tất cả
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/>
+          </svg>
+        </a>
       </div>
 
-      <div *ngIf="teacherCourses.length === 0" class="empty-state">
-        <p>Bạn chưa được phân công giảng dạy môn học nào</p>
+      <!-- Empty State -->
+      <div *ngIf="teacherCourses.length === 0" class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+        <span class="text-6xl mb-4 block">📭</span>
+        <p class="text-gray-600 font-medium text-lg">Bạn chưa được phân công giảng dạy môn học nào</p>
       </div>
 
-      <div *ngIf="teacherCourses.length > 0" class="cards-grid">
-        <div *ngFor="let course of teacherCourses" class="info-card">
-          <div class="card-header">
-            <h3>{{ course.courseName }}</h3>
-            <span class="badge badge-credits">{{ course.credits }} TC</span>
+      <!-- Courses Grid -->
+      <div *ngIf="teacherCourses.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let course of teacherCourses" class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-5 border border-orange-200 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-bold text-gray-900">{{ course.courseName }}</h3>
+            <span class="px-3 py-1 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-full text-sm font-bold shadow-md">
+              {{ course.credits }} TC
+            </span>
           </div>
-          <div class="card-body">
-            <div class="info-row">
-              <span class="label">🏢 Khoa:</span>
-              <span class="value">{{ course.departmentName }}</span>
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center gap-2 text-gray-700">
+              <span class="text-lg">🏢</span>
+              <span class="text-sm font-medium">{{ course.departmentName }}</span>
             </div>
-            <div class="info-row" *ngIf="course.studentCount > 0">
-              <span class="label">👨‍🎓 Sinh viên:</span>
-              <span class="value">{{ course.studentCount }} người</span>
+            <div class="flex items-center gap-2 text-gray-700" *ngIf="course.studentCount > 0">
+              <span class="text-lg">👨‍🎓</span>
+              <span class="text-sm font-medium">{{ course.studentCount }} sinh viên</span>
             </div>
           </div>
-          <div class="card-footer">
-            <a [routerLink]="['/grades']" [queryParams]="{ courseId: course.courseId }" class="card-link">
-              Quản lý điểm →
-            </a>
-          </div>
+          <a 
+            [routerLink]="['/grades']" 
+            [queryParams]="{ courseId: course.courseId }"
+            class="block w-full text-center px-4 py-2 bg-white border-2 border-orange-500 text-orange-600 rounded-lg hover:bg-orange-500 hover:text-white font-semibold transition-all duration-200"
+          >
+            Quản lý điểm →
+          </a>
         </div>
       </div>
     </div>
 
     <!-- Quick Actions -->
-    <div class="quick-actions">
-      <h2>Thao tác nhanh</h2>
-      <div class="actions-grid">
-        <button class="action-btn" [routerLink]="['/students']">
-          <span class="action-icon">👨‍🎓</span>
-          <span>Quản lý sinh viên</span>
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+        <span class="text-3xl">⚡</span>
+        Thao tác nhanh
+      </h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <button 
+          [routerLink]="['/students']"
+          class="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl hover:from-blue-100 hover:to-blue-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border border-blue-200"
+        >
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <span class="text-3xl">👨‍🎓</span>
+          </div>
+          <span class="font-semibold text-gray-900 text-center">Quản lý sinh viên</span>
         </button>
-        <button class="action-btn" [routerLink]="['/grades']">
-          <span class="action-icon">📝</span>
-          <span>Nhập điểm</span>
+
+        <button 
+          [routerLink]="['/grades']"
+          class="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl hover:from-indigo-100 hover:to-indigo-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border border-indigo-200"
+        >
+          <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <span class="text-3xl">📝</span>
+          </div>
+          <span class="font-semibold text-gray-900 text-center">Nhập điểm</span>
         </button>
-        <button class="action-btn" [routerLink]="['/classes']">
-          <span class="action-icon">🏫</span>
-          <span>Xem lớp học</span>
+
+        <button 
+          [routerLink]="['/classes']"
+          class="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl hover:from-green-100 hover:to-green-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border border-green-200"
+        >
+          <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <span class="text-3xl">🏫</span>
+          </div>
+          <span class="font-semibold text-gray-900 text-center">Xem lớp học</span>
         </button>
-        <button class="action-btn" [routerLink]="['/courses']">
-          <span class="action-icon">📚</span>
-          <span>Xem môn học</span>
+
+        <button 
+          [routerLink]="['/courses']"
+          class="flex flex-col items-center gap-3 p-6 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl hover:from-orange-100 hover:to-orange-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border border-orange-200"
+        >
+          <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <span class="text-3xl">📚</span>
+          </div>
+          <span class="font-semibold text-gray-900 text-center">Xem môn học</span>
         </button>
       </div>
     </div>
+
   </div>
 </div>
